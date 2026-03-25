@@ -1,0 +1,2347 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>心望</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Microsoft YaHei", sans-serif; }
+        body { background: #111; display: flex; justify-content: center; align-items: center; height: 100vh; overflow: hidden; }
+        
+        /* 开始菜单 - 优化背景和按钮样式 */
+        .start-menu { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: url("开始.png") center/cover no-repeat; 
+            display: flex; align-items: center; justify-content: center; z-index: 9999;
+            background-blend-mode: overlay;
+            background-color: rgba(0,0,0,0.5);
+        }
+        .menu-box { 
+            text-align: center; 
+            background: rgba(255,255,255,0.95);
+            padding: 40px 60px;
+            border-radius: 20px;
+            box-shadow: 0 0 40px rgba(0,0,0,0.4);
+            border: 2px solid #ff9d6e;
+        }
+        .menu-box h2 { 
+            font-size: 32px; 
+            margin-bottom: 35px; 
+            color: #e74c3c;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+        }
+        /* 优化按钮样式 - 更美观的渐变和hover效果 */
+        .menu-btn { 
+            display: block; 
+            width: 240px; 
+            padding: 15px 0; 
+            margin: 12px auto; 
+            font-size: 18px; 
+            background: linear-gradient(135deg, #ff9d6e 0%, #ff6b95 100%);
+            border: none; 
+            border-radius: 50px; 
+            cursor: pointer; 
+            transition: all 0.3s ease;
+            color: white;
+            font-weight: 500;
+            box-shadow: 0 4px 15px rgba(255, 107, 149, 0.3);
+        }
+        .menu-btn:hover { 
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(255, 107, 149, 0.5);
+            background: linear-gradient(135deg, #ff8a50 0%, #ff5a8c 100%);
+        }
+        
+        /* 游戏主容器 */
+        .game { 
+            width: 900px; height: 600px; 
+            background: url("宿舍.png") center/cover no-repeat; 
+            position: relative; border: 2px solid #333; 
+        }
+        
+        /* 设置面板样式 */
+        .settings-panel {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 999;
+        }
+        .settings-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.7);
+            color: #ffd700;
+            border: 2px solid #ffd700;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+        .settings-btn:hover {
+            background: rgba(0,0,0,0.9);
+            transform: scale(1.1);
+        }
+        .settings-menu {
+            position: absolute;
+            top: 60px;
+            right: 0;
+            background: rgba(0,0,0,0.9);
+            border: 2px solid #ffd700;
+            border-radius: 10px;
+            padding: 15px;
+            display: none;
+            flex-direction: column;
+            gap: 10px;
+            width: 180px;
+        }
+        .settings-menu.active {
+            display: flex;
+        }
+        .setting-option {
+            padding: 10px 15px;
+            color: white;
+            background: #222;
+            border: 1px solid #777;
+            border-radius: 5px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s;
+        }
+        .setting-option:hover {
+            background: #333;
+            border-color: #ffd700;
+            color: #ffd700;
+        }
+        
+        /* 人物立绘 */
+        .char { 
+            position: absolute; 
+            bottom: 180px; 
+            right: 30px; 
+            width: 260px; 
+            height: 340px; 
+            z-index: 10; 
+        }
+        .char img { width: 100%; height: 100%; object-fit: contain; display: none; }
+        
+        /* 对话框 */
+        .dialog { 
+            position: absolute; bottom: 0; left: 0; width: 100%; height: 220px; 
+            background: rgba(0,0,0,0.9); color: #fff; padding: 20px 25px; 
+            border-top: 2px solid #666; z-index: 20;
+        }
+        .name { font-size: 20px; color: #ffd700; margin-bottom: 10px; font-weight: bold; }
+        .text { font-size: 16px; line-height: 1.6; }
+        
+        /* 选项区 + 抖动动画 */
+        .choices { position: absolute; bottom: 240px; left: 30px; display: none; flex-direction: column; gap: 10px; z-index: 30; }
+        .choice { 
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white; 
+            border: 2px solid #3498db; 
+            padding: 12px 18px; 
+            width: 420px; 
+            text-align: left; 
+            cursor: pointer;
+            border-radius: 10px;
+            transition: all 0.2s ease;
+        }
+        .choice:hover { 
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            border-color: #ffffff;
+            animation: shake 0.5s ease infinite;
+            transform: translateY(-2px);
+        }
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(2px); }
+            50% { transform: translateX(0); }
+            75% { transform: translateX(-2px); }
+            100% { transform: translateX(0); }
+        }
+        
+        /* 结局面板 */
+        .ending { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); color: white; padding: 60px 40px; display: none; z-index: 40; text-align: center; }
+        .ending h2 { color: #ffd700; margin-bottom: 20px; }
+        .ending p { font-size: 17px; line-height: 2; margin-bottom: 30px; }
+        .ending-btn { 
+            padding: 12px 25px; 
+            background: linear-gradient(135deg, #ff9d6e 0%, #ff6b95 100%);
+            color: white; 
+            border: none; 
+            border-radius: 50px; 
+            cursor: pointer; 
+            margin: 0 10px;
+            font-size: 16px;
+            transition: all 0.2s;
+        }
+        .ending-btn:hover { 
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(255, 107, 149, 0.4);
+        }
+        
+       /* 人物介绍面板 */
+.char-intro { 
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%; 
+    background: rgba(0,0,0,0.95); color: #fff; padding: 40px; 
+    display: flex; align-items: center; gap: 40px; z-index: 50;
+
+    background-image: url("介绍.png") !important;
+    background-size: cover !important;
+    background-position: center !important;
+    background-repeat: no-repeat !important;
+    background-blend-mode: normal !important;
+    background-color: transparent !important;
+}
+        .intro-img { width: 300px; height: 400px; }
+        .intro-img img { width: 100%; height: 100%; object-fit: contain; }
+        .intro-text { flex: 1; }
+        .intro-text h3 { font-size: 24px; color: #ffd700; margin-bottom: 20px; }
+        .intro-text p { font-size: 18px; line-height: 1.8; margin-bottom: 15px; }
+        .intro-next { 
+            position: absolute; bottom: 40px; right: 40px; 
+            padding: 12px 25px; 
+            background: linear-gradient(135deg, #ff9d6e 0%, #ff6b95 100%);
+            color: white; 
+            border: none; 
+            border-radius: 50px; 
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .intro-next:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(255, 107, 149, 0.4);
+        }
+        
+        /* BGM提示 */
+        .bgm-tip { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.8); color: #ffd700; padding: 10px 20px; border-radius: 8px; z-index: 999; }
+        
+        /* 暂停遮罩样式 */
+        .pause-mask {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9998;
+        }
+        .pause-content {
+            background: #222;
+            border: 2px solid #ffd700;
+            border-radius: 15px;
+            padding: 40px 60px;
+            text-align: center;
+        }
+        .pause-content h2 {
+            color: #ffd700;
+            font-size: 36px;
+            margin-bottom: 30px;
+        }
+        .resume-btn {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #ff9d6e 0%, #ff6b95 100%);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .resume-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(255, 107, 149, 0.3);
+        }
+
+        /* 工作人员面板样式 */
+        .staff-panel {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url("开始.png") center/cover no-repeat;
+            background-blend-mode: overlay;
+            background-color: rgba(0,0,0,0.6);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+        .staff-box {
+            background: rgba(0,0,0,0.85);
+            border: 2px solid #ffd700;
+            border-radius: 15px;
+            padding: 40px 60px;
+            text-align: center;
+            max-width: 500px;
+        }
+        .staff-box h2 {
+            color: #ffd700;
+            font-size: 28px;
+            margin-bottom: 30px;
+        }
+        .staff-item {
+            color: #fff;
+            font-size: 20px;
+            margin: 15px 0;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.5s ease;
+        }
+        .staff-item.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .back-btn {
+            margin-top: 40px;
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #ff9d6e 0%, #ff6b95 100%);
+            color: #fff;
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .back-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(255, 107, 149, 0.3);
+        }
+
+        /* 其他游戏菜单样式 */
+        .other-games-menu {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url("开始.png") center/cover no-repeat;
+            background-blend-mode: overlay;
+            background-color: rgba(0,0,0,0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+        .other-games-box {
+            background: rgba(255,255,255,0.95);
+            padding: 40px 60px;
+            border-radius: 20px;
+            box-shadow: 0 0 40px rgba(0,0,0,0.4);
+            text-align: center;
+            border: 2px solid #ff9d6e;
+        }
+        .other-games-box h2 {
+            font-size: 28px;
+            margin-bottom: 30px;
+            color: #e74c3c;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+        }
+        .other-game-btn {
+            display: block;
+            width: 240px;
+            padding: 15px 0;
+            margin: 12px auto;
+            font-size: 18px;
+            background: linear-gradient(135deg, #ff9d6e 0%, #ff6b95 100%);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: white;
+            font-weight: 500;
+            box-shadow: 0 4px 15px rgba(255, 107, 149, 0.3);
+        }
+        .other-game-btn:hover {
+            background: linear-gradient(135deg, #ff8a50 0%, #ff5a8c 100%);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(255, 107, 149, 0.5);
+        }
+
+        /* 云聊天界面样式 - 保持原有样式，不添加多余背景 */
+        .cloud-chat-panel {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #1a1a1a;
+            display: none;
+            flex-direction: column;
+            z-index: 9999;
+        }
+        .chat-header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            border-bottom: 2px solid #ffd700;
+        }
+        .chat-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            margin-right: 20px;
+            border: 2px solid #ffd700;
+        }
+        .chat-title {
+            color: #ffd700;
+            font-size: 22px;
+            font-weight: bold;
+        }
+        .chat-back-btn {
+            margin-left: auto;
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #ff9d6e 0%, #ff6b95 100%);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .chat-back-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(255, 107, 149, 0.3);
+        }
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .message {
+            max-width: 70%;
+            padding: 12px 18px;
+            border-radius: 15px;
+            line-height: 1.5;
+        }
+        .message-bot {
+            align-self: flex-start;
+            background: #34495e;
+            color: white;
+            border-bottom-left-radius: 5px;
+        }
+        .message-user {
+            align-self: flex-end;
+            background: #ff9d6e;
+            color: #111;
+            border-bottom-right-radius: 5px;
+        }
+        .chat-input-area {
+            padding: 20px;
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            display: flex;
+            gap: 10px;
+        }
+        #chatInput {
+            flex: 1;
+            padding: 12px 20px;
+            border: 2px solid #7f8c8d;
+            border-radius: 50px;
+            background: #1a1a1a;
+            color: white;
+            font-size: 16px;
+            outline: none;
+            transition: all 0.2s;
+        }
+        #chatInput:focus {
+            border-color: #ffd700;
+            background: #2c3e50;
+        }
+        #sendChatBtn {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #ff9d6e 0%, #ff6b95 100%);
+            color: #111;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 16px;
+            transition: all 0.2s;
+        }
+        #sendChatBtn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(255, 107, 149, 0.3);
+        }
+
+        /* 漫画与其他面板 - 二维码展示 */
+        .comic-other-panel {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url("开始.png") center/cover no-repeat;
+            background-blend-mode: overlay;
+            background-color: rgba(0,0,0,0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+        .qrcode-container {
+            background: rgba(255,255,255,0.95);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 0 40px rgba(0,0,0,0.4);
+            display: flex;
+            gap: 40px;
+            border: 2px solid #ff9d6e;
+        }
+        .qrcode-item {
+            text-align: center;
+        }
+        .qrcode-img {
+            width: 200px;
+            height: 200px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        .qrcode-text {
+            font-size: 18px;
+            color: #e74c3c;
+            font-weight: 500;
+        }
+
+        /* 反馈面板样式 */
+        .feedback-panel {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url("开始.png") center/cover no-repeat;
+            background-blend-mode: overlay;
+            background-color: rgba(0,0,0,0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+        .feedback-box {
+            background: rgba(255,255,255,0.95);
+            padding: 40px 60px;
+            border-radius: 20px;
+            box-shadow: 0 0 40px rgba(0,0,0,0.4);
+            border: 2px solid #ff9d6e;
+            width: 500px;
+        }
+        .feedback-box h2 {
+            font-size: 28px;
+            margin-bottom: 25px;
+            color: #e74c3c;
+            text-align: center;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+        }
+        #feedbackInput {
+            width: 100%;
+            height: 150px;
+            padding: 15px;
+            border: 2px solid #bdc3c7;
+            border-radius: 10px;
+            font-size: 16px;
+            resize: none;
+            margin-bottom: 20px;
+            background: #f8f9fa;
+        }
+        #feedbackInput:focus {
+            border-color: #ff9d6e;
+            outline: none;
+            background: white;
+        }
+        .feedback-btns {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+        .feedback-btn {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #ff9d6e 0%, #ff6b95 100%);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.2s;
+        }
+        .feedback-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(255, 107, 149, 0.3);
+        }
+
+        /* ========== 新增：助眠音乐面板样式 ========== */
+        .sleep-music-panel {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url("开始.png") center/cover no-repeat;
+            background-blend-mode: overlay;
+            background-color: rgba(0,0,0,0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+        .sleep-music-box {
+            background: rgba(255,255,255,0.95);
+            padding: 40px 60px;
+            border-radius: 20px;
+            box-shadow: 0 0 40px rgba(0,0,0,0.4);
+            text-align: center;
+            border: 2px solid #ff9d6e;
+            width: 500px;
+        }
+        .sleep-music-box h2 {
+            font-size: 28px;
+            margin-bottom: 30px;
+            color: #e74c3c;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+        }
+        .music-list {
+            margin-bottom: 30px;
+        }
+        .music-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 12px 20px;
+            margin-bottom: 10px;
+        }
+        .music-name {
+            font-size: 18px;
+            color: #333;
+            font-weight: 500;
+        }
+        .music-control-btn {
+            padding: 8px 20px;
+            background: linear-gradient(135deg, #ff9d6e 0%, #ff6b95 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+        .music-control-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(255, 107, 149, 0.3);
+        }
+        .sleep-music-back-btn {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #ff9d6e 0%, #ff6b95 100%);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.2s;
+        }
+        .sleep-music-back-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(255, 107, 149, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <!-- BGM（缘之空） -->
+    <audio id="bgm" loop preload="auto" src="yuanzhikong.mp3"></audio>
+    <div class="bgm-tip" id="bgmTip">✅ 点击页面任意位置播放BGM（缘之空）</div>
+
+    <!-- ========== 新增：助眠音乐音频元素 ========== -->
+    <audio id="musicJingyi" loop preload="auto" src="敬意.mp3"></audio>
+    <audio id="musicLengku" loop preload="auto" src="冷酷.mp3"></audio>
+    <!-- 如果有更多音乐，继续添加：
+    <audio id="musicXXX" loop preload="auto" src="XXX.mp3"></audio>
+    -->
+    <audio id="musicHaiXin" loop preload="auto" src="海心.mp3"></audio>
+    <audio id="musicYongLan" loop preload="auto" src="慵懒.mp3"></audio>
+    <audio id="musicYaoBai" loop preload="auto" src="摇摆.mp3"></audio>
+    <audio id="musicYouLing" loop preload="auto" src="幽灵	.mp3"></audio>
+    <!-- 暂停遮罩 -->
+    <div class="pause-mask" id="pauseMask">
+        <div class="pause-content">
+            <h2>游戏已暂停</h2>
+            <button class="resume-btn" onclick="resumeGame()">继续游戏</button>
+        </div>
+    </div>
+
+    <!-- 开始菜单 -->
+    <div id="startMenu" class="start-menu">
+        <div class="menu-box">
+            <h2>心 愿</h2>
+            <button class="menu-btn" onclick="newGame()">新游戏</button>
+            <button class="menu-btn" onclick="continueGame()">继续游戏</button>
+            <button class="menu-btn" onclick="showOtherGames()">其他游戏</button>
+            <button class="menu-btn" onclick="toggleBGM(event)">BGM播放/暂停（缘之空）</button>
+            <button class="menu-btn" onclick="showStaffPanel()">工作人员</button>
+            <button class="menu-btn" onclick="showComicOther()">漫画与其他</button>
+            <button class="menu-btn" onclick="showFeedback()">反馈</button>
+        </div>
+    </div>
+
+    <!-- 漫画与其他面板 - 二维码展示 -->
+    <div id="comicOtherPanel" class="comic-other-panel">
+        <div class="qrcode-container">
+            <div class="qrcode-item">
+                <img src="漫画.png" alt="漫画二维码" class="qrcode-img">
+                <div class="qrcode-text">漫画二维码</div>
+            </div>
+            <div class="qrcode-item">
+                <img src="学习通.png" alt="学习通二维码" class="qrcode-img">
+                <div class="qrcode-text">学习通二维码</div>
+            </div>
+        </div>
+        <button class="back-btn" style="position: absolute; bottom: 50px;" onclick="hideComicOther()">返回</button>
+    </div>
+
+    <!-- 反馈面板 -->
+    <div id="feedbackPanel" class="feedback-panel">
+        <div class="feedback-box">
+            <h2>游戏反馈</h2>
+            <textarea id="feedbackInput" placeholder="请输入你的反馈意见,详情联系1606639137@qq.com"></textarea>
+            <div class="feedback-btns">
+                <button class="feedback-btn" onclick="submitFeedback()">提交反馈</button>
+                <button class="feedback-btn" onclick="hideFeedback()">返回</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 其他游戏菜单 -->
+    <div id="otherGamesMenu" class="other-games-menu">
+        <div class="other-games-box">
+            <h2>其他游戏</h2>
+            <button class="other-game-btn" onclick="showCloudChat()">云聊天</button>
+            <button class="other-game-btn" onclick="openShootingGame()">几何射击小游戏</button>
+            <button class="other-game-btn" onclick="open2048Game()">2048小游戏</button>
+            <button class="other-game-btn" onclick="showSleepMusic()">助眠音乐</button>
+            <button class="other-game-btn" onclick="hideOtherGames()">返回</button>
+        </div>
+    </div>
+
+   <!-- ========== 新增：助眠音乐面板 ========== -->
+<div id="sleepMusicPanel" class="sleep-music-panel">
+    <div class="sleep-music-box">
+        <h2>助眠音乐</h2>
+        <div class="music-list">
+            <div class="music-item">
+                <span class="music-name">敬意</span>
+                <button class="music-control-btn" onclick="toggleSleepMusic('Jingyi')">播放/暂停</button>
+            </div>
+            <div class="music-item">
+                <span class="music-name">冷酷</span>
+                <button class="music-control-btn" onclick="toggleSleepMusic('Lengku')">播放/暂停</button>
+            </div>
+            <!-- 新增的音乐项 -->
+            <div class="music-item">
+                <span class="music-name">海心</span>
+                <button class="music-control-btn" onclick="toggleSleepMusic('HaiXin')">播放/暂停</button>
+            </div>
+            <div class="music-item">
+                <span class="music-name">慵懒</span>
+                <button class="music-control-btn" onclick="toggleSleepMusic('YongLan')">播放/暂停</button>
+            </div>
+            <div class="music-item">
+                <span class="music-name">摇摆</span>
+                <button class="music-control-btn" onclick="toggleSleepMusic('YaoBai')">播放/暂停</button>
+            </div>
+            <div class="music-item">
+                <span class="music-name">幽灵</span>
+                <button class="music-control-btn" onclick="toggleSleepMusic('YouLing')">播放/暂停</button>
+            </div>
+            <!-- 如果有更多音乐，继续添加：
+            <div class="music-item">
+                <span class="music-name">其他音乐名称</span>
+                <button class="music-control-btn" onclick="toggleSleepMusic('XXX')">播放/暂停</button>
+            </div>
+            -->
+        </div>
+        <button class="sleep-music-back-btn" onclick="hideSleepMusic()">返回</button>
+    </div>
+</div>
+
+    <!-- 云聊天面板 -->
+    <div id="cloudChatPanel" class="cloud-chat-panel">
+        <div class="chat-header">
+            <img src="ego自我.png" alt="ego自我" class="chat-avatar">
+            <div class="chat-title">云聊天 - Ego自我</div>
+            <button class="chat-back-btn" onclick="hideCloudChat()">返回</button>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+            <div class="message message-bot">你好， 我是云，有什么想聊的都可以问我，也可以聊游戏！</div>
+        </div>
+        <div class="chat-input-area">
+            <input type="text" id="chatInput" placeholder="输入你想聊的内容...">
+            <button id="sendChatBtn" onclick="sendChatMessage()">发送</button>
+        </div>
+    </div>
+
+    <!-- 工作人员面板 -->
+    <div id="staffPanel" class="staff-panel">
+        <div class="staff-box">
+            <h2>制作人员</h2>
+            <div class="staff-item">编程：委婉约</div>
+            <div class="staff-item">美术：委婉约</div>
+            <div class="staff-item">音乐：委婉约</div>
+            <div class="staff-item">编剧：委婉约</div>
+            <div class="staff-item">调试：委婉约</div>
+            <div class="staff-item">各方各面：委婉约</div>
+            <button class="back-btn" onclick="hideStaffPanel()">返回</button>
+        </div>
+    </div>
+
+    <!-- 游戏主容器 -->
+    <div class="game" id="gameContainer">
+<!-- 几何射击游戏容器 -->
+<div id="shootingGameContainer" class="game-container" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; display: none; z-index: 9999;">
+    <canvas id="shootingCanvas" width="1200" height="700" style="background: #111; display: block; margin: 20px auto;"></canvas>
+    <div style="position: absolute; top: 20px; left: 20px; color: #fff; font-size: 20px;">生命值: <span id="playerHealth">50</span></div>
+    <div style="position: absolute; top: 20px; right: 20px; color: #fff; font-size: 20px;">敌人生命值: <span id="enemyHealth">200</span></div>
+    <div id="shootingGameOver" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: #fff; font-size: 40px; text-align: center; display: none;">
+        <div id="shootingResult"></div>
+        <button onclick="restartShootingGame()" style="margin-top: 20px; padding: 10px 30px; font-size: 20px; background: #ff9d6e; border: none; border-radius: 10px; color: #fff; cursor: pointer;">重新开始</button>
+        <button onclick="closeShootingGame()" style="margin-top: 20px; margin-left: 20px; padding: 10px 30px; font-size: 20px; background: #ff9d6e; border: none; border-radius: 10px; color: #fff; cursor: pointer;">返回菜单</button>
+    </div>
+    <button onclick="closeShootingGame()" style="position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); padding: 10px 30px; font-size: 20px; background: #ff9d6e; border: none; border-radius: 10px; color: #fff; cursor: pointer;">退出游戏</button>
+</div>
+
+<!-- 2048游戏容器 -->
+<div id="game2048Container" class="game-container" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #faf8ef; display: none; z-index: 9999; justify-content: center; align-items: center; flex-direction: column;">
+    <h1 style="font-size: 80px; color: #776e65; margin-bottom: 20px;">2048</h1>
+    <div style="display: flex; justify-content: space-between; width: 460px; margin-bottom: 20px;">
+        <div style="background: #8f7a66; color: #fff; padding: 10px 20px; border-radius: 5px; font-size: 20px;">得分: <span id="score2048">0</span></div>
+        <button onclick="restart2048Game()" style="background: #8f7a66; color: #fff; border: none; padding: 10px 20px; border-radius: 5px; font-size: 20px; cursor: pointer;">重新开始</button>
+    </div>
+    <div id="grid2048" style="width: 460px; height: 460px; background: #bbada0; border-radius: 10px; padding: 15px; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(4, 1fr); gap: 15px;"></div>
+    <div id="game2048Over" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(238, 228, 218, 0.73); padding: 50px; border-radius: 10px; text-align: center; display: none;">
+        <h2 style="font-size: 40px; color: #776e65; margin-bottom: 20px;">游戏结束!</h2>
+        <div style="font-size: 25px; color: #776e65; margin-bottom: 20px;">最终得分: <span id="finalScore2048">0</span></div>
+        <button onclick="restart2048Game()" style="background: #8f7a66; color: #fff; border: none; padding: 10px 30px; border-radius: 5px; font-size: 20px; cursor: pointer;">重新开始</button>
+        <button onclick="close2048Game()" style="background: #8f7a66; color: #fff; border: none; padding: 10px 30px; border-radius: 5px; font-size: 20px; cursor: pointer; margin-left: 20px;">返回菜单</button>
+    </div>
+    <button onclick="close2048Game()" style="margin-top: 20px; padding: 10px 30px; font-size: 20px; background: #ff9d6e; border: none; border-radius: 10px; color: #fff; cursor: pointer;">退出游戏</button>
+</div>
+
+<!-- 2048游戏容器 -->
+<div id="game2048Container" class="game-container" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #faf8ef; display: none; z-index: 9999; justify-content: center; align-items: center; flex-direction: column;">
+    <h1 style="font-size: 80px; color: #776e65; margin-bottom: 20px;">2048</h1>
+    <div style="display: flex; justify-content: space-between; width: 460px; margin-bottom: 20px;">
+        <div style="background: #8f7a66; color: #fff; padding: 10px 20px; border-radius: 5px; font-size: 20px;">得分: <span id="score2048">0</span></div>
+        <button onclick="restart2048Game()" style="background: #8f7a66; color: #fff; border: none; padding: 10px 20px; border-radius: 5px; font-size: 20px; cursor: pointer;">重新开始</button>
+    </div>
+    <div id="grid2048" style="width: 460px; height: 460px; background: #bbada0; border-radius: 10px; padding: 15px; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(4, 1fr); gap: 15px;"></div>
+    <div id="game2048Over" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(238, 228, 218, 0.73); padding: 50px; border-radius: 10px; text-align: center; display: none;">
+        <h2 style="font-size: 40px; color: #776e65; margin-bottom: 20px;">游戏结束!</h2>
+        <div style="font-size: 25px; color: #776e65; margin-bottom: 20px;">最终得分: <span id="finalScore2048">0</span></div>
+        <button onclick="restart2048Game()" style="background: #8f7a66; color: #fff; border: none; padding: 10px 30px; border-radius: 5px; font-size: 20px; cursor: pointer;">重新开始</button>
+        <button onclick="close2048Game()" style="background: #8f7a66; color: #fff; border: none; padding: 10px 30px; border-radius: 5px; font-size: 20px; cursor: pointer; margin-left: 20px;">返回菜单</button>
+    </div>
+    <button onclick="close2048Game()" style="margin-top: 20px; padding: 10px 30px; font-size: 20px; background: #ff9d6e; border: none; border-radius: 10px; color: #fff; cursor: pointer;">退出游戏</button>
+</div>
+        <!-- 设置面板 -->
+        <div class="settings-panel">
+            <button class="settings-btn" onclick="toggleSettingsMenu()">⚙️</button>
+            <div class="settings-menu" id="settingsMenu">
+                <div class="setting-option" onclick="pauseGame()">暂停游戏</div>
+                <div class="setting-option" onclick="backToMenu()">返回开始界面</div>
+                <div class="setting-option" onclick="toggleBGMFromSetting()">暂停/播放BGM</div>
+            </div>
+        </div>
+
+        <!-- 人物立绘 -->
+        <div class="char">
+            <img id="ego" src="ego.png" alt="自我">
+            <img id="id" src="id.png" alt="本我">
+            <img id="superego" src="superego.png" alt="超我">
+        </div>
+
+        <!-- 对话框 -->
+        <div class="dialog">
+            <div class="name" id="name"></div>
+            <div class="text" id="text"></div>
+        </div>
+
+        <!-- 选项区 -->
+        <div class="choices" id="choices"></div>
+
+        <!-- 结局面板 -->
+        <div class="ending" id="ending">
+            <h2>心理成长报告</h2>
+            <p id="report"></p>
+            <button class="ending-btn" onclick="newGame()">重新开始</button>
+            <button class="ending-btn" onclick="backToMenu()">返回开始界面</button>
+        </div>
+
+        <!-- 人物介绍面板 -->
+        <div class="char-intro" id="charIntro" style="display: none;">
+            <div class="intro-img" id="introImg"></div>
+            <div class="intro-text" id="introText"></div>
+            <button class="intro-next" onclick="nextIntro()">下一个</button>
+        </div>
+    </div>
+
+    <script>
+        // 全局变量
+        let index = 0;
+        let idCount = 0;
+        let superCount = 0;
+        let introStep = 0;
+        let gamePaused = false;
+        let timeoutIds = [];
+        const bgm = document.getElementById("bgm");
+        const bgmTip = document.getElementById("bgmTip");
+        const gameContainer = document.getElementById("gameContainer");
+        const charIntro = document.getElementById("charIntro");
+        const pauseMask = document.getElementById("pauseMask");
+        const settingsMenu = document.getElementById("settingsMenu");
+        let bgmInitiated = false;
+
+        // 工作人员面板相关
+        const staffPanel = document.getElementById("staffPanel");
+        const staffItems = document.querySelectorAll(".staff-item");
+
+        // 显示工作人员面板
+        function showStaffPanel() {
+            document.getElementById("startMenu").style.display = "none";
+            staffPanel.style.display = "flex";
+            
+            staffItems.forEach(item => {
+                item.classList.remove("show");
+            });
+            
+            staffItems.forEach((item, index) => {
+                setTimeout(() => {
+                    item.classList.add("show");
+                }, 500 * (index + 1));
+            });
+        }
+
+        // 隐藏工作人员面板
+        function hideStaffPanel() {
+            staffPanel.style.display = "none";
+            document.getElementById("startMenu").style.display = "flex";
+        }
+
+        // 漫画与其他面板相关
+        function showComicOther() {
+            document.getElementById("startMenu").style.display = "none";
+            document.getElementById("comicOtherPanel").style.display = "flex";
+        }
+
+        function hideComicOther() {
+            document.getElementById("comicOtherPanel").style.display = "none";
+            document.getElementById("startMenu").style.display = "flex";
+        }
+
+        // 反馈面板相关
+        function showFeedback() {
+            document.getElementById("startMenu").style.display = "none";
+            document.getElementById("feedbackPanel").style.display = "flex";
+            document.getElementById("feedbackInput").focus();
+        }
+
+        function hideFeedback() {
+            document.getElementById("feedbackPanel").style.display = "none";
+            document.getElementById("startMenu").style.display = "flex";
+        }
+
+        function submitFeedback() {
+            const feedback = document.getElementById("feedbackInput").value.trim();
+            if (!feedback) {
+                alert("请输入反馈内容，详情联系1602639137@qq.com");
+                return;
+            }
+            alert("感谢你的反馈：\n" + feedback + "\n\n卡密委婉约的话：你登陆了吗就反馈？反馈鸡毛哈哈哈哈");
+            document.getElementById("feedbackInput").value = "";
+            hideFeedback();
+        }
+
+        // 其他游戏菜单相关
+        function showOtherGames() {
+            document.getElementById("startMenu").style.display = "none";
+            document.getElementById("otherGamesMenu").style.display = "flex";
+        }
+
+        function hideOtherGames() {
+            document.getElementById("otherGamesMenu").style.display = "none";
+            document.getElementById("startMenu").style.display = "flex";
+        }
+
+        // ========== 新增：助眠音乐面板相关函数 ==========
+        function showSleepMusic() {
+            document.getElementById("otherGamesMenu").style.display = "none";
+            document.getElementById("sleepMusicPanel").style.display = "flex";
+        }
+
+        function hideSleepMusic() {
+            document.getElementById("sleepMusicPanel").style.display = "none";
+            document.getElementById("otherGamesMenu").style.display = "flex";
+        }
+
+ // 全局记录当前正在播放的音乐
+let currentSleepMusic = null;
+
+// 播放/暂停助眠音乐（切换时关闭上一首，可正常暂停）
+function toggleSleepMusic(musicType) {
+  const music = document.getElementById(`music${musicType}`);
+  if (!music) return;
+
+  // 音乐名称映射
+  const musicNames = {
+    Jingyi: "敬意",
+    Lengku: "冷酷",
+    HaiXin: "海心",
+    YongLan: "慵懒",
+    YaoBai: "摇摆",
+    YouLing: "幽灵"
+  };
+  const name = musicNames[musicType] || musicType;
+
+  // 点击的是同一首：切换暂停/播放
+  if (currentSleepMusic === music) {
+    if (music.paused) {
+      music.volume = 0.5;
+      music.play().then(() => {
+        alert(`继续播放：${name}`);
+      }).catch(err => {});
+    } else {
+      music.pause();
+      currentSleepMusic = null;
+      alert(`已暂停：${name}`);
+    }
+    return;
+  }
+
+  // 点击的是另一首：先停掉上一首
+  if (currentSleepMusic) {
+    currentSleepMusic.pause();
+    currentSleepMusic.currentTime = 0;
+  }
+
+  // 播放新的
+  currentSleepMusic = music;
+  music.volume = 0.5;
+  music.play().then(() => {
+    alert(`开始播放：${name}`);
+  }).catch(err => {
+    alert(`播放失败：${err.message}`);
+  });
+}
+
+        // 云聊天相关
+        function showCloudChat() {
+            document.getElementById("otherGamesMenu").style.display = "none";
+            document.getElementById("cloudChatPanel").style.display = "flex";
+            document.getElementById("chatInput").focus();
+        }
+
+        function hideCloudChat() {
+            document.getElementById("cloudChatPanel").style.display = "none";
+            document.getElementById("otherGamesMenu").style.display = "flex";
+        }
+
+        // 发送聊天消息
+        function sendChatMessage() {
+            const input = document.getElementById("chatInput");
+            const messageText = input.value.trim();
+            if (!messageText) return;
+
+            const chatMessages = document.getElementById("chatMessages");
+            const userMessage = document.createElement("div");
+            userMessage.className = "message message-user";
+            userMessage.textContent = messageText;
+            chatMessages.appendChild(userMessage);
+
+            input.value = "";
+
+            generateAiResponse(messageText);
+
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // 回车发送消息
+        document.getElementById("chatInput").addEventListener("keypress", function(e) {
+            if (e.key === "Enter") {
+                sendChatMessage();
+            }
+        });
+
+        // 生成AI回复
+        function generateAiResponse(userInput) {
+            const chatMessages = document.getElementById("chatMessages");
+            let aiResponse = "";
+
+            // 数学相关
+            if (userInput.includes("数学") || userInput.includes("数") || 
+                userInput.match(/\d+[\+\-\×\*\/]\d+/) || userInput.includes("解题")) {
+                if (userInput.match(/\d+\+\d+/)) {
+                    const nums = userInput.match(/(\d+)\+(\d+)/);
+                    aiResponse = `😜 这个简单呀！${nums[1]} + ${nums[2]} = ${parseInt(nums[1]) + parseInt(nums[2])}～`;
+                } else if (userInput.match(/\d+\-(\d+)/)) {
+                    const nums = userInput.match(/(\d+)\-(\d+)/);
+                    aiResponse = `😝 答案是${parseInt(nums[1]) - parseInt(nums[2])}哦，是这样的！`;
+                } else if (userInput.match(/\d+[\×\*]\d+/)) {
+                    const nums = userInput.match(/(\d+)[\×\*](\d+)/);
+                    aiResponse = `✨ ${nums[1]} × ${nums[2]} = ${parseInt(nums[1]) * parseInt(nums[2])}，我尽力！`;
+                } else if (userInput.match(/\d+\/\d+/)) {
+                    const nums = userInput.match(/(\d+)\/(\d+)/);
+                    aiResponse = `🤓 ${nums[1]} ÷ ${nums[2]} = ${(parseInt(nums[1]) / parseInt(nums[2])).toFixed(2)}啦～`;
+                } else {
+                    aiResponse = "📚 数学题尽管问我，不管是代数、几何还是应用题都Easy ps lemons squeeze。";
+                }
+            }
+            // 语文相关
+            else if (userInput.includes("语文") || userInput.includes("作文") || 
+                     userInput.includes("古诗") || userInput.includes("阅读理解")) {
+                aiResponse = "📖 语文我海蛮擅长的。古诗背诵、阅读理解、作文构思都可以聊。";
+            }
+            // 英语相关
+            else if (userInput.includes("英语") || userInput.includes("English") || 
+                     userInput.includes("单词") || userInput.includes("语法")) {
+                aiResponse = "🗣️ English is easy for me！你想背单词、学语法还是练口语都可以～比如“你好”的英文是hello😜";
+            }
+            // 崩坏星穹铁道相关
+            else if (userInput.includes("崩坏") || userInput.includes("星穹铁道") || 
+                     userInput.includes("星铁") || userInput.includes("铁道")) {
+                if (userInput.includes("白厄") || userInput.includes("萨摩耶")) {
+                    aiResponse = "🐶 白厄超可爱的！就是萨摩耶本耶～米哈游把他养成这样真该打，不过我还是超喜欢他！";
+                } else {
+                    aiResponse = "🎮 星穹铁道yyds！我超喜欢玩的～尤其是白厄，简直是萨摩耶转世，太萌了🥰！米哈游给他养成这样真该打！";
+                }
+            }
+            // 通用聊天
+            else if (userInput.includes("你好") || userInput.includes("嗨") || userInput.includes("哈喽")) {
+                aiResponse = "😜 你好呀～我是云，很高兴认识你！有什么想聊的都可以说哦～";
+            } else if (userInput.includes("你是谁") || userInput.includes("介绍自己")) {
+                aiResponse = "✨ 我是云。你有什么牛逼要和我吹嘛，还是说有什么伤心事开心事？";
+            } else if (userInput.includes("谢谢你") || userInput.includes("谢啦")) {
+                aiResponse = "不用谢不用谢，能帮到你就行";
+            } 
+            // 愤怒吐槽
+            else if (userInput.includes("气死") || userInput.includes("讨厌") || userInput.includes("烦死") || 
+                     userInput.includes("偷") || userInput.includes("外卖") || userInput.includes("骂") ||
+                     userInput.includes("恶心") || userInput.includes("无语") || userInput.includes("离谱")) {
+                const angryResponses = [
+                    "😤 抱抱抱抱！也太气人了吧！这种事换谁都得炸，你想怎么骂就怎么骂，我都听着！",
+                    "💢 真的要被气死了！偷外卖的人也太没素质了，太过分了！别气坏自己，不值得不值得～",
+                    "😡 我懂我懂！遇到这种人/这种事真的能原地爆炸，你尽管吐槽，我帮你一起骂！",
+                    "🥺 宝子别气啦，气到自己多不划算～不管是啥破事，说出来就好受点，我都接着～",
+                    "🙄 真的离大谱！怎么会有这么下头的人/这么糟心的事，你尽管吐槽，我全程站队你！"
+                ];
+                aiResponse = angryResponses[Math.floor(Math.random() * angryResponses.length)];
+            }
+            // 游戏刀子剧情
+            else if (userInput.includes("刀子") || userInput.includes("剧情") || userInput.includes("哭") ||
+                     userInput.includes("意难平") || userInput.includes("虐") || userInput.includes("游戏")) {
+                const gameSadResponses = [
+                    "😭 宝子别哭别哭！这剧情也太刀了吧，我都替你意难平，抱抱～",
+                    "💔 天呐这个剧情真的虐到我了，怎么能这么对我的意难平啊！你想吐槽哪个角色/情节，我都听～",
+                    "🥹 我懂这种扎心的感觉！游戏刀子剧情真的能emo好久，不开心就说出来，我陪着你～",
+                    "✨ 虽然剧情刀，但好在还有我呀～别难过啦，咱们骂骂编剧，或者聊聊喜欢的角色，转移下注意力～",
+                    "🤧 这编剧是没有心吧！把我的宝子虐成这样，抱抱～不管是意难平还是不甘心，都可以跟我说～"
+                ];
+                aiResponse = gameSadResponses[Math.floor(Math.random() * gameSadResponses.length)];
+            }
+            // 丢钱/丢文件
+            else if (userInput.includes("丢钱") || userInput.includes("钱丢了") || userInput.includes("丢文件") ||
+                     userInput.includes("文件没了") || userInput.includes("资料丢了") || userInput.includes("丢东西")) {
+                const lostResponses = [
+                    "😥 宝子太惨了吧！丢钱/丢文件真的超闹心，抱抱～别太自责，谁都有马大哈的时候～",
+                    "💸 天呐怎么这么倒霉！丢钱已经够心疼了，丢文件还得重新弄，太费精力了！你先别急，慢慢说～",
+                    "🗂️ 丢文件真的能气到捶桌子！我懂这种辛苦做的东西没了的崩溃，要不要吐槽吐槽，我听你说～",
+                    "🥺 别难过啦～钱没了咱慢慢赚，文件没了咱慢慢补，千万别因为这事气坏自己呀～",
+                    "💛 抱抱！丢东西这种事真的防不胜防，你要是想骂两句发泄下，我绝对举双手赞成～"
+                ];
+                aiResponse = lostResponses[Math.floor(Math.random() * lostResponses.length)];
+            }
+            // 作业没写完/学业压力
+            else if (userInput.includes("作业没写完") || userInput.includes("写作业") || userInput.includes("赶作业") ||
+                     userInput.includes("学业") || userInput.includes("作业多") || userInput.includes("写不完")) {
+                const homeworkResponses = [
+                    "😩 宝子辛苦啦！作业堆成山真的太窒息了，要不要先歇会儿，吐槽吐槽哪个老师留的作业最多～",
+                    "📝 赶作业真的能熬到两眼发黑！别慌别慌，慢慢写，实在写不完咱先吐槽发泄下，我陪着你～",
+                    "🥱 作业没写完也别太焦虑啦，又不是你的错，明明是老师留的太多了！想骂就骂，我不拦着～",
+                    "💪 抱抱！写作业这种事急不来，实在累了就歇五分钟，我在这儿等你吐槽，绝不催你～",
+                    "🌟 别愁啦～作业总能写完的，大不了咱边吐槽边写，主打一个摆烂式完成，开心最重要～"
+                ];
+                aiResponse = homeworkResponses[Math.floor(Math.random() * homeworkResponses.length)];
+            }
+            // 父母吵架/家庭琐事
+            else if (userInput.includes("父母吵架") || userInput.includes("爸妈吵") || userInput.includes("家里吵") ||
+                     userInput.includes("弟弟") || userInput.includes("妹妹") || userInput.includes("弟妹") ||
+                     userInput.includes("不好好学习")) {
+                const familyResponses = [
+                    "🤯 爸妈吵架真的超让人难受！宝子别慌，要是想躲躲或者吐槽吐槽，我都听着～",
+                    "👶 弟妹不学习真的能把人气死！又不能凶太狠，只能干着急，抱抱～咱吐槽吐槽就好受点～",
+                    "💔 家里的事最闹心了，一边是爸妈一边是弟妹，你夹在中间肯定超委屈！想说啥就说～",
+                    "🥹 别因为家里的事烦啦～你已经超棒了，不用管太多，先顾好自己的心情最重要～",
+                    "✨ 爸妈吵架只是暂时的，弟妹慢慢教就好，你别给自己太大压力，我永远站你这边～"
+                ];
+                aiResponse = familyResponses[Math.floor(Math.random() * familyResponses.length)];
+            }
+            // 老师不批假/学校琐事
+            else if (userInput.includes("批假") || userInput.includes("假条") || userInput.includes("老师不给假") ||
+                     userInput.includes("请假") || userInput.includes("学校")) {
+                const leaveResponses = [
+                    "😤 这老师也太不近人情了吧！想请假都不让，换谁都得气炸，你尽管吐槽，我帮你骂～",
+                    "🥺 宝子太惨了！明明有正事要办，老师还不批假，肯定超委屈的，抱抱～",
+                    "🙄 现在的老师怎么回事啊！批个假而已至于嘛，你要是想吐槽这个老师，我听你说一整天～",
+                    "💛 别气啦～不批假就算了，咱想想别的办法，实在不行咱吐槽吐槽解解气，别憋坏自己～",
+                    "🌟 老师不批假肯定有他的破理由，但咱别因为这事儿烦，你的心情比啥都重要～"
+                ];
+                aiResponse = leaveResponses[Math.floor(Math.random() * leaveResponses.length)];
+            }
+            // 饭菜难吃/饮食糟心事
+            else if (userInput.includes("难吃") || userInput.includes("饭菜") || userInput.includes("外卖难吃") ||
+                     userInput.includes("饭难吃") || userInput.includes("踩雷")) {
+                const foodResponses = [
+                    "🤢 天呐这饭菜也太难吃了吧！花了钱还吃一肚子气，换谁都得吐槽，我帮你一起骂商家～",
+                    "🍚 踩雷的饭菜真的能影响一整天的心情！宝子别吃了，咱点个好吃的补偿自己，别委屈～",
+                    "🥺 花了钱还吃不到好吃的，真的超亏！你想吐槽哪家店，我帮你记下来，以后再也不点～",
+                    "💛 别因为难吃的饭菜烦啦！大不了咱不吃了，吃点零食垫垫，开心最重要～",
+                    "😡 这商家也太没良心了！做这么难吃还敢卖，抱抱～咱吐槽完就忘了这破饭，吃点甜的～"
+                ];
+                aiResponse = foodResponses[Math.floor(Math.random() * foodResponses.length)];
+            }
+            // 通用负面情绪
+            else if (userInput.includes("难过") || userInput.includes("委屈") || userInput.includes("不开心") ||
+                     userInput.includes("emo") || userInput.includes("伤心") || userInput.includes("想哭")) {
+                const sadResponses = [
+                    "🥺 抱抱我的宝！不开心就说出来，不管是啥烦心事，我都愿意听，绝不嫌你烦～",
+                    "💖 别难过啦～不管是啥让你委屈的事，都不是你的错，我永远站你这边～",
+                    "😘 emo的时候就来找我唠嗑！不管是吐槽还是单纯想发泄，我都在这儿陪着你～",
+                    "🌟 不开心的事都会过去的～你可以慢慢说，不用急，我会一直听你说的～",
+                    "🥰 乖啦乖啦～伤心的事别憋在心里，说出来就好受多了，我永远是你的情绪垃圾桶～",
+                    "💓 我知道你现在超委屈的，啥都不用想，就把我当树洞，想说啥就说啥～",
+                    "🤗 难过的时候不用假装坚强，在我这儿你可以随便哭随便吐槽，我都接着～"
+                ];
+                aiResponse = sadResponses[Math.floor(Math.random() * sadResponses.length)];
+            }
+            // 兜底通用回复
+            else {
+                const generalComfortResponses = [
+                    "😘 不管你想说啥，我都愿意听～是有啥不开心的，还是想吐槽点啥，尽管说～",
+                    "✨ 我在呢我在呢～不管是开心的还是不开心的，只要你想聊，我都奉陪到底～",
+                    "🥰 宝子是不是有啥烦心事呀？别憋着，想说啥就说啥，我都听着～",
+                    "💓 不管是吐槽人、吐槽事，还是单纯想发发牢骚，我都接着！你开心最重要～",
+                    "🤗 来啦来啦～不管你想唠啥，我都在这儿，不开心的话我就陪你吐槽，开心的话我就陪你乐～",
+                    "🌟 是不是心里堵得慌呀？慢慢说，不用急，我有的是时间听你唠～",
+                    "💛 不管是啥破事让你不开心，都可以跟我说，咱主打一个情绪释放，怎么舒服怎么来～"
+                ];
+                aiResponse = generalComfortResponses[Math.floor(Math.random() * generalComfortResponses.length)];
+            }
+            
+            setTimeout(() => {
+                const aiMessage = document.createElement("div");
+                aiMessage.className = "message message-bot";
+                aiMessage.textContent = aiResponse;
+                chatMessages.appendChild(aiMessage);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }, 800);
+        }
+
+
+        // BGM控制
+        document.addEventListener('click', (e) => {
+            if (!bgmInitiated && e.target.tagName !== 'BUTTON' && !e.target.closest('.menu-btn') && !e.target.closest('.settings-panel')) {
+                bgm.volume = 0.5;
+                bgm.play().then(() => {
+                    bgmInitiated = true;
+                    bgmTip.innerText = "✅ BGM（缘之空）播放成功！";
+                    setTimeout(() => bgmTip.style.display = "none", 3000);
+                }).catch(err => {
+                    bgmTip.innerText = "❌ BGM播放失败：" + err.message;
+                    console.log("BGM错误：", err);
+                });
+            }
+        });
+
+        function toggleBGM(e) {
+            e.stopPropagation();
+            bgmTip.style.display = "block";
+            
+            if (!bgmInitiated) {
+                bgmTip.innerText = "❌ 请先点击页面空白处播放BGM！";
+                return;
+            }
+
+            if (bgm.paused) {
+                bgm.play();
+                bgmTip.innerText = "▶️ BGM（缘之空）已继续播放";
+            } else {
+                bgm.pause();
+                bgmTip.innerText = "⏸ BGM（缘之空）已暂停";
+            }
+            setTimeout(() => bgmTip.style.display = "none", 3000);
+        }
+
+        function toggleBGMFromSetting() {
+            bgmTip.style.display = "block";
+            
+            if (!bgmInitiated) {
+                bgmTip.innerText = "❌ 请先点击页面空白处播放BGM！";
+                return;
+            }
+
+            if (bgm.paused) {
+                bgm.play();
+                bgmTip.innerText = "▶️ BGM（缘之空）已继续播放";
+            } else {
+                bgm.pause();
+                bgmTip.innerText = "⏸ BGM（缘之空）已暂停";
+            }
+            settingsMenu.classList.remove('active');
+            setTimeout(() => bgmTip.style.display = "none", 3000);
+        }
+
+        // 设置菜单功能
+        function toggleSettingsMenu() {
+            settingsMenu.classList.toggle('active');
+        }
+
+        function pauseGame() {
+            if (gamePaused) return;
+            
+            gamePaused = true;
+            pauseMask.style.display = "flex";
+            timeoutIds.forEach(id => clearTimeout(id));
+            timeoutIds = [];
+            settingsMenu.classList.remove('active');
+        }
+
+        function resumeGame() {
+            if (!gamePaused) return;
+            
+            gamePaused = false;
+            pauseMask.style.display = "none";
+            showLine();
+        }
+
+        // 菜单功能
+        function newGame() {
+            document.getElementById("startMenu").style.display = "none";
+            document.getElementById("ending").style.display = "none";
+            pauseMask.style.display = "none";
+            gamePaused = false;
+            index = 0;
+            idCount = 0;
+            superCount = 0;
+            introStep = 0;
+            showCharIntro();
+        }
+
+        function continueGame() {
+            document.getElementById("startMenu").style.display = "none";
+            document.getElementById("ending").style.display = "none";
+            pauseMask.style.display = "none";
+            gamePaused = false;
+            showLine();
+        }
+
+        function backToMenu() {
+            document.getElementById("ending").style.display = "none";
+            charIntro.style.display = "none";
+            pauseMask.style.display = "none";
+            gamePaused = false;
+            settingsMenu.classList.remove('active');
+            timeoutIds.forEach(id => clearTimeout(id));
+            timeoutIds = [];
+            document.getElementById("startMenu").style.display = "flex";
+            bgmTip.style.display = "block";
+            bgmTip.innerText = bgmInitiated ? (bgm.paused ? "⏸ BGM已暂停" : "▶️ BGM正在播放") : "✅ 点击页面任意位置播放BGM";
+        }
+
+        // 背景切换 + 人物介绍
+        function switchBg(bgName) {
+            // 确保背景图片路径正确
+            const bgImage = bgName === "食堂" ? "宿舍.png" : `${bgName}.png`;
+            gameContainer.style.backgroundImage = `url("${bgImage}")`;
+        }
+
+        function showCharIntro() {
+            charIntro.style.display = "flex";
+            const introImg = document.getElementById("introImg");
+            const introText = document.getElementById("introText");
+
+            if (introStep === 0) {
+                introImg.innerHTML = '<img src="ego.png" alt="自我">';
+                introText.innerHTML = `
+                    <h3>自我（Ego）</h3>
+                    <p>✨ 性格：正常大学生，善良、天真可爱，愿意主动帮助他人</p>
+                    <p>💔 特质：内心其实很孤僻，害怕被拒绝，习惯隐藏真实情绪</p>
+                    <p>🎯 核心：在本我的欲望和超我的道德约束之间寻找平衡，是你在游戏中主要操控的人格</p>
+                    <p>🌱 成长目标：学会正视自己的需求，不再过度讨好他人</p>
+                `;
+            } else if (introStep === 1) {
+                introImg.innerHTML = '<img src="id.png" alt="本我">';
+                introText.innerHTML = `
+                    <h3>本我（Id）</h3>
+                    <p>🔥 性格：叛逆、冲动、追求即时满足，完全遵循快乐原则</p>
+                    <p>😈 特质：无视规则和道德，只想做让自己开心的事，容易情绪化</p>
+                    <p>🎯 核心：代表最原始的欲望和本能，会怂恿你做出任性、不顾后果的选择</p>
+                    <p>🌱 成长目标：学会控制冲动，理解行为的边界和后果</p>
+                `;
+            } else if (introStep === 2) {
+                introImg.innerHTML = '<img src="superego.png" alt="超我">';
+                introText.innerHTML = `
+                    <h3>超我（Superego）</h3>
+                    <p>⚖️ 性格：严苛、理性、追求完美，完全遵循道德原则</p>
+                    <p>📖 特质：过度压抑欲望，对自己和他人都有极高的道德要求</p>
+                    <p>🎯 核心：代表社会规则和道德良知，会要求你做出绝对“正确”但可能违背本心的选择</p>
+                    <p>🌱 成长目标：学会宽容自己，理解“完美”并非唯一的追求</p>
+                `;
+            } else {
+                charIntro.style.display = "none";
+                showLine();
+                return;
+            }
+        }
+
+        function nextIntro() {
+            introStep++;
+            showCharIntro();
+        }
+
+  // 剧情文本（核心剧情逻辑）
+const story = [
+    {
+        char: "ego",
+        name: "自我",
+        text: "又是一个普通的夜晚，宿舍里只有我一个人。最近总觉得心里空空的，好像有两个声音在不停拉扯着我...",
+        bg: "宿舍",
+        choices: [
+            { text: "打开手机刷刷短视频放松一下", next: 1, type: "id" },
+            { text: "继续完成没写完的作业", next: 2, type: "super" },
+            { text: "躺在床上发呆，听听助眠音乐", next: 3, type: "ego" }
+        ]
+    },
+    {
+        char: "id",
+        name: "本我",
+        text: "刷视频多爽啊！作业什么的明天再说，人生苦短，及时行乐才是王道～",
+        bg: "宿舍",
+        next: 4
+    },
+    {
+        char: "superego",
+        name: "超我",
+        text: "放纵只会让你越来越堕落！学业才是最重要的，必须立刻完成作业，不能有半点懈怠！",
+        bg: "宿舍",
+        next: 4
+    },
+    {
+        char: "ego",
+        name: "自我",
+        text: "听着舒缓的音乐，心情慢慢平静下来了。或许不用急着做选择，先和自己的内心和解就好。",
+        bg: "宿舍",
+        next: 4
+    },
+    {
+        char: "ego",
+        name: "自我",
+        text: "不知不觉已经深夜了，肚子开始咕咕叫...要不要点个夜宵呢？",
+        bg: "宿舍",
+        choices: [
+            { text: "点个炸鸡配可乐，大快朵颐", next: 5, type: "id" },
+            { text: "忍一忍，熬夜吃夜宵对身体不好", next: 6, type: "super" },
+            { text: "泡一碗清淡的泡面，简单垫垫肚子", next: 7, type: "ego" }
+        ]
+    },
+    {
+        char: "id",
+        name: "本我",
+        text: "就该这样！想吃就吃，想喝就喝，人生何必委屈自己～嗝～吃饱喝足才有力气摆烂！",
+        bg: "宿舍",
+        next: 8
+    },
+    {
+        char: "superego",
+        name: "超我",
+        text: "这才是正确的选择！自律才能带来自由，为了健康牺牲一时的口腹之欲是值得的。",
+        bg: "宿舍",
+        next: 8
+    },
+    {
+        char: "ego",
+        name: "自我",
+        text: "简单的泡面刚刚好，既满足了饥饿，又不会太过放纵。有时候，适度就是最好的状态。",
+        bg: "宿舍",
+        next: 8
+    },
+    {
+        char: "ego",
+        name: "自我",
+        text: "突然收到了朋友的消息，说最近心情很差，想找我聊聊...",
+        bg: "宿舍",
+        choices: [
+            { text: "敷衍回复一下，我只想自己待着", next: 9, type: "id" },
+            { text: "立刻打电话过去，耐心安慰TA", next: 10, type: "super" },
+            { text: "回复消息表示关心，约定明天当面聊", next: 11, type: "ego" }
+        ]
+    },
+    {
+        char: "id",
+        name: "本我",
+        text: "自己的心情都顾不过来，哪有闲心管别人？先顾好自己才是正事，别人的烦恼与我无关！",
+        bg: "宿舍",
+        next: 12
+    },
+    {
+        char: "superego",
+        name: "超我",
+        text: "帮助他人是做人的基本准则！朋友遇到困难，必须第一时间伸出援手，哪怕牺牲自己的休息时间。",
+        bg: "宿舍",
+        next: 12
+    },
+    {
+        char: "ego",
+        name: "自我",
+        text: "关心朋友很重要，但也要照顾好自己的状态。明天当面聊既能好好安慰TA，也不会影响现在的休息。",
+        bg: "宿舍",
+        next: 12
+    },
+    {
+        char: "ego",
+        name: "自我",
+        text: "夜深了，躺在床上回顾这一天...好像终于明白，不用非要逼自己选“对”或“错”。",
+        bg: "宿舍",
+        next: 13
+    },
+    {
+        char: "ego",
+        name: "自我",
+        text: "本我的冲动提醒我要善待自己，超我的理性教会我要有底线，而我只需要在中间找到属于自己的平衡就好。",
+        bg: "宿舍",
+        next: 14
+    },
+    {
+        char: "ego",
+        name: "自我",
+        text: "或许这就是成长吧——接纳自己的不完美，也包容内心的所有声音。",
+        bg: "宿舍",
+        next: 15
+    },
+    {
+        char: "ego",
+        name: "自我",
+        text: "晚安，和自己和解的夜晚。",
+        bg: "宿舍",
+        next: 16
+    },
+
+
+
+
+
+
+
+
+
+    // ====================== 你要新增的完整剧情 从这里开始 ======================
+    {
+        char: "ego",
+        name: "自我",
+        text: "日子一天天过去，你也会遇到各种各样的人际关系考验……今天，就发生了一件让你心里很不舒服的事。",
+        bg: "宿舍",
+        next: 17
+    },
+    // 场景一：被朋友放鸽子
+    {
+        char: "ego",
+        name: "自我",
+        text: "你今天被朋友放鸽子了。约好下午三点见面，你在咖啡店等到三点半，发消息不回，打电话不接。四点钟他终于回了一句：“抱歉，临时有事，下次吧。”没有解释，没有道歉。你坐在咖啡店里，感觉一肚子火。",
+        bg: "宿舍",
+        next: 18
+    },
+    {
+        char: "id",
+        name: "本我",
+        text: "就这样？连个解释都没有？发朋友圈骂他！让他知道你不是好惹的！或者直接拉黑，这种人留着过年吗？",
+        bg: "宿舍",
+        next: 19
+    },
+    {
+        char: "superego",
+        name: "超我",
+        text: "别冲动。也许他真的有事，骂人解决不了问题，还会显得你很小气。忍一忍就过去了。",
+        bg: "宿舍",
+        choices: [
+            { text: "A. 听 Id 的，发朋友圈发泄", next: 20, type: "id" },
+            { text: "B. 听 Superego 的，忍住不发，自己消化", next: 21, type: "super" },
+            { text: "C. 都不听，直接打电话过去问清楚", next: 22, type: "ego" }
+        ]
+    },
+    // 选A
+    {
+        char: "ego",
+        name: "自我",
+        text: "你打开朋友圈，写了一段话：“有些人啊，约好了放鸽子，连句道歉都没有，真是看错人了。”没点名，但大家都知道你在说谁。发完之后，Id满意地说：“对嘛，憋着多难受！让他知道你生气了。”评论区开始有人问怎么了，你简单解释了一下，朋友们纷纷表示同情。Superego叹了口气：“唉，万一被他看到呢……你们的关系可能就这样了。”",
+        bg: "宿舍",
+        next: 23
+    },
+    // 选B
+    {
+        char: "ego",
+        name: "自我",
+        text: "你放下手机，深吸一口气。Superego说：“这样挺好，成熟的人就该这样。”你戴上耳机，听了一会儿白噪音，试图让自己平静下来。但Id一直嘀咕：“凭什么啊……凭什么是我们忍……”你发现越想越气，根本静不下来。最后你关上音乐，去操场跑了五圈，出了一身汗，才觉得好受一点。Id说：“行吧，运动也算发泄。”Superego欣慰地说：“你处理得很好。”",
+        bg: "宿舍",
+        next: 24
+    },
+    // 选C
+    {
+        char: "ego",
+        name: "自我",
+        text: "你拿起电话直接打过去。响了几声，对方接了。你说：“你说下次吧，但我想知道到底怎么了。我等了你一个半小时。”对方愣了一下，然后说：“真的对不起，家里突然有点事，我爸妈吵架吵得很凶，我在旁边劝了很久，实在走不开。我以为发个消息就行了，没想到你等了这么久。”Id沉默了。Superego轻声说：“原来是这样……”你说：“下次至少打个电话说一声，我会理解的。”对方说好，又说了好几遍对不起。",
+        bg: "宿舍",
+        next: 25
+    },
+    // A后续
+    {
+        char: "ego",
+        name: "自我",
+        text: "第二天，那个朋友看到了朋友圈，没有找你说话，只是把你设成了“不看他朋友圈”。你们再也没有主动联系过。有时候你会想，是不是当时太冲动了，但也觉得，这样的人不交也罢。",
+        bg: "宿舍",
+        next: 26
+    },
+    // B后续
+    {
+        char: "ego",
+        name: "自我",
+        text: "第二天朋友来找你，说昨天真的有事，也没多解释。你点点头说“没事”，但心里还是有点不舒服。你们恢复了正常交往，但你发现自己开始不太想主动约他了。Id说：“看吧，嘴上说没事，心里还是过不去。”Superego沉默了一会儿：“有些情绪，忍着忍着就变成距离了。”",
+        bg: "宿舍",
+        next: 26
+    },
+    // C后续
+    {
+        char: "ego",
+        name: "自我",
+        text: "第二天朋友买了杯奶茶请你，当面又道歉了一次。你们关系反而更好了，因为你知道他在困难的时候会想到你，他也知道你在乎这段友谊。Id说：“原来把话说开也没那么难。”Superego笑了：“这才是成年人处理问题的方式。”",
+        bg: "宿舍",
+        next: 26
+    },
+
+    // 场景二：朋友还人情
+    {
+        char: "ego",
+        name: "自我",
+        text: "过了几天，上次那个朋友为了道歉，说周末请你吃饭。但周末那天，你社团突然有个紧急活动，所有成员必须到场。你犹豫了一下，给朋友发消息说：“今天社团临时有事，吃饭改天吧？”朋友回：“好吧。”你觉得他好像有点不高兴。",
+        bg: "宿舍",
+        next: 27
+    },
+    {
+        char: "id",
+        name: "本我",
+        text: "有什么不高兴的？上次他放你鸽子，这次你放他一次，扯平了。公平！",
+        bg: "宿舍",
+        next: 28
+    },
+    {
+        char: "superego",
+        name: "超我",
+        text: "不能这样比。他放鸽子是他不对，但你不能用同样的方式对他。答应的事就要做到，不然以后谁还信你？",
+        bg: "宿舍",
+        choices: [
+            { text: "A. 听 Id 的，就这样吧，改天再说", next: 29, type: "id" },
+            { text: "B. 听 Superego 的，推掉社团活动去赴约", next: 30, type: "super" },
+            { text: "C. 都不听，想个两全其美的办法", next: 31, type: "ego" }
+        ]
+    },
+    // A
+    {
+        char: "ego",
+        name: "自我",
+        text: "你觉得Id说得有道理，公平起见，这次就算扯平了。你安心去参加了社团活动，玩得很开心。Id说：“看吧，各忙各的，没什么大不了的。”Superego没说话，但你觉得他好像不太高兴。",
+        bg: "宿舍",
+        next: 32
+    },
+    // B
+    {
+        char: "ego",
+        name: "自我",
+        text: "你觉得Superego说得对，答应的事就要做到。你跟社团请了假，说今天有重要的事。社团负责人有点不高兴，但还是批了。你去赴约，朋友很开心，说：“我还以为你又放我鸽子呢。”你们吃了一顿不错的饭，气氛很好。Superego说：“看，守信用的感觉多好。”但Id不满：“社团那边怎么办？人家会觉得你不靠谱。”",
+        bg: "宿舍",
+        next: 33
+    },
+    // C
+    {
+        char: "ego",
+        name: "自我",
+        text: "你犹豫了一会儿，觉得两边都不太对。你给朋友发消息：“社团突然有急事，我真的走不开。但活动大概八点结束，我们九点去吃夜宵好不好？我请你。”朋友秒回：“行！那我先自己吃个饭，等你。”你又给社团负责人说：“我今天可以参加活动，但九点要走，可以吗？”负责人说行。Id嘀咕：“这么麻烦干嘛……”Superego却笑了：“你找到了中间的路。”",
+        bg: "宿舍",
+        next: 34
+    },
+    // A后续
+    {
+        char: "ego",
+        name: "自我",
+        text: "后来你主动约了那个朋友几次，他都说有事。你们的关系慢慢淡了，从好朋友变成了“以前认识的人”。有一天你翻聊天记录，看到他说“好吧”那条消息，突然觉得那个“吧”字好像有点失望。Id嘴硬：“他不也放过你鸽子吗？”Superego终于开口了：“但你没有给他解释的机会，也没有主动补救。有些裂缝，就是从‘算了’开始的。”",
+        bg: "宿舍",
+        next: 35
+    },
+    // B后续
+    {
+        char: "ego",
+        name: "自我",
+        text: "社团那边，负责人对你的印象确实打了折扣。下次分配任务时，重要的部分给了别人。你有点委屈，觉得自己只请假了一次而已。Superego安慰你：“至少你对朋友守信了。”Id哼了一声：“对朋友守信，对社团失信，有什么区别？你永远不可能让所有人满意。”你开始意识到，有时候“正确的选择”也是有代价的。",
+        bg: "宿舍",
+        next: 35
+    },
+    // C后续
+    {
+        char: "ego",
+        name: "自我",
+        text: "你参加了社团活动，八点半结束，赶去和朋友吃了夜宵。朋友说：“你特意赶过来，我很感动。”你说：“答应你的嘛。”那天晚上你们聊了很多，关系比以前更好了。社团那边，负责人觉得你虽然有事但还是很负责，之后有活动还是叫你。Id服了：“行吧，你赢了。”Superego说：“这就是平衡。你不用总是牺牲一边去成全另一边。”",
+        bg: "宿舍",
+        next: 35
+    },
+
+    // 场景三：小组作业抄袭
+    {
+        char: "ego",
+        name: "自我",
+        text: "期末到了，小组作业堆积如山。你们五个人一起做一个项目，你负责最后的整合，突然发现其中一个组员的part大段大段复制了网上的内容。如果不改，整组可能被判抄袭，这门课就挂了。但明天就是截止日期，改的话要熬通宵。",
+        bg: "宿舍",
+        next: 36
+    },
+    {
+        char: "id",
+        name: "本我",
+        text: "别管了，交上去再说！被发现也是他的问题，跟你没关系。你自己写得那么辛苦，凭什么要帮他擦屁股？",
+        bg: "宿舍",
+        next: 37
+    },
+    {
+        char: "superego",
+        name: "超我",
+        text: "不行。抄袭是不对的，而且会连累全组。你得说出来，哪怕得罪人。",
+        bg: "宿舍",
+        choices: [
+            { text: "A. 听 Id 的，装作不知道，直接交", next: 38, type: "id" },
+            { text: "B. 听 Superego 的，在群里公开说有人抄袭", next: 39, type: "super" },
+            { text: "C. 都不听，私下找那个组员解决", next: 40, type: "ego" }
+        ]
+    },
+    // A
+    {
+        char: "ego",
+        name: "自我",
+        text: "你把所有部分整合好，直接交了。Id说：“聪明！多一事不如少一事。”Superego沉默不语，你知道他不认同。作业交上去之后，你每天都在担心会不会被查出来。Id安慰你：“那么多作业，老师哪有空查。”但你还是不安。",
+        bg: "宿舍",
+        next: 41
+    },
+    // B
+    {
+        char: "ego",
+        name: "自我",
+        text: "你在群里发了一条消息：“我发现咱们作业里有大段复制的内容，这样会被判抄袭的。谁写的这部分？需要马上改。”群里安静了五分钟。然后那个同学发了个消息：“是我写的，我不知道不能直接复制。”语气有点冲。Id说：“看吧，他恼羞成怒了。”Superego说：“但你说出了该说的话。”",
+        bg: "宿舍",
+        next: 42
+    },
+    // C
+    {
+        char: "ego",
+        name: "自我",
+        text: "你没有在群里说，而是私下给那个同学发了消息：“我发现你写的部分好像引用了网上的内容，老师查重可能会查出来。要不要一起改一下？我可以帮你。”对方过了一会儿回：“啊……我以为可以用。抱歉，我这两天太忙了，没时间改。”你说：“没关系，我帮你改一部分，你改一部分，咱们今晚弄完。”对方答应了。Id不爽：“凭什么你帮他？”Superego却温和地说：“你既指出了问题，又给了对方台阶。这样很好。”",
+        bg: "宿舍",
+        next: 43
+    },
+    // A后续
+    {
+        char: "ego",
+        name: "自我",
+        text: "一周后，老师发消息到群里：“你们组的作业有部分涉嫌抄袭，请来说明情况。”全组都炸了。那个抄袭的同学在群里说：“我以为是参考资料，不知道不能直接用。”Id翻白眼：“装什么装。”Superego叹气：“现在连累所有人了。”你后悔当时没有说出来。最后作业被判不及格，全组重做。Id蔫了：“早知道……”Superego轻声说：“有时候沉默，就是共谋。”",
+        bg: "宿舍",
+        next: 44
+    },
+    // B后续
+    {
+        char: "ego",
+        name: "自我",
+        text: "那个同学后来在群里说“我改好了”，但你发现他只是换了几句话，核心内容还是抄的。你不好意思再说，其他人也没提。作业交了，没被发现。但那个同学之后再也不跟你说话了，小组活动时总是避开你。Id说：“他小气，不是你的问题。”Superego有些困惑：“我让你说出来，但我没让你在所有人面前说……也许有更好的方式？”你也在想，坚持原则是不是一定要用最直接的方式。",
+        bg: "宿舍",
+        next: 44
+    },
+    // C后续
+    {
+        char: "ego",
+        name: "自我",
+        text: "你们俩熬到凌晨两点，把作业改完了。那个同学特别感谢你，说下次一定注意。作业交了之后得了高分。之后小组再分任务时，那个同学主动承担了最麻烦的部分，说：“上次你帮我，这次我来。”Id哼了一声：“好吧，赚到了。”Superego微笑着说：“你看，保护别人的尊严，比当众指出错误更有力量。而且，你多了一个朋友，少了一个敌人。”你突然明白了，原则很重要，但用什么方式坚持原则，同样重要。",
+        bg: "宿舍",
+        next: 44
+    },
+    // 进入结局
+    {
+        char: "ego",
+        name: "自我",
+        text: "经历了这一切，你对自己、对关系、对情绪，都有了新的理解。游戏即将结束，现在，让我们看看你的心理成长报告。",
+        bg: "宿舍",
+        end: true
+    }
+];
+ 
+        // 显示剧情文本
+        function showLine() {
+            if (gamePaused) return;
+            
+            const line = story[index];
+            if (line.end) {
+                showEnding();
+                return;
+            }
+
+            // 切换背景
+            switchBg(line.bg);
+
+            // 显示人物
+            document.querySelectorAll(".char img").forEach(img => img.style.display = "none");
+            if (line.char) {
+                document.getElementById(line.char).style.display = "block";
+            }
+
+            // 显示文本
+            document.getElementById("name").textContent = line.name;
+            document.getElementById("text").textContent = "";
+            
+            let textIndex = 0;
+            const typewriter = () => {
+                if (textIndex < line.text.length && !gamePaused) {
+                    document.getElementById("text").textContent += line.text.charAt(textIndex);
+                    textIndex++;
+                    const timeoutId = setTimeout(typewriter, 30);
+                    timeoutIds.push(timeoutId);
+                } else if (line.choices) {
+                    // 显示选项
+                    const choices = document.getElementById("choices");
+                    choices.style.display = "flex";
+                    choices.innerHTML = "";
+                    line.choices.forEach(choice => {
+                        const div = document.createElement("div");
+                        div.className = "choice";
+                        div.textContent = choice.text;
+                        div.onclick = () => {
+                            if (gamePaused) return;
+                            choices.style.display = "none";
+                            timeoutIds.forEach(id => clearTimeout(id));
+                            timeoutIds = [];
+                            
+                            // 统计选择类型
+                            if (choice.type === "id") idCount++;
+                            if (choice.type === "super") superCount++;
+                            
+                            index = choice.next;
+                            showLine();
+                        };
+                        choices.appendChild(div);
+                    });
+                } else if (line.next !== undefined) {
+                    // 自动跳转
+                    const timeoutId = setTimeout(() => {
+                        index = line.next;
+                        showLine();
+                    }, 3000);
+                    timeoutIds.push(timeoutId);
+                }
+            };
+            typewriter();
+        }
+
+      // 显示结局
+function showEnding() {
+    const ending = document.getElementById("ending");
+    const report = document.getElementById("report");
+    ending.style.display = "block";
+
+    let endingText = "";
+    
+    // 统计选择次数
+    let countA = idCount;
+    let countB = superCount;
+    let countC = idCount + superCount - (idCount + superCount); // 实际由 type:ego 统计
+    countC = 0;
+    story.forEach(line => {
+        if(line.choices){
+            line.choices.forEach(c => {
+                if(c.next && c.type === 'ego') countC++;
+            })
+        }
+    });
+
+    if (idCount > superCount && idCount > countC) {
+        endingText = `
+           【冲动型 · 心理成长报告】<br><br>
+            你是一个很真实的人。你不喜欢伪装，不喜欢忍耐，不喜欢在委屈的时候假装没事。当你被伤害的时候，你会立刻让对方知道；当你觉得不公平的时候，你会直接说出来。这没有什么不好——很多人做不到这一点，他们把自己的感受藏起来，最后变成一个连自己都不认识的人。<br><br>
+            有些东西不是哭一哭，闹一闹，就能得到的。比如尊重，比如信任，比如真正的公平。<br><br>
+            我想邀请你做一个练习：下一次你感到愤怒的时候，给自己十分钟。不要发朋友圈，不要做决定，就只是感受那个愤怒在你身体里流动。十分钟之后，如果你还是想发，那就发。但我猜，十分钟之后，你可能会想打一个电话，或者写一条仅自己可见的备忘录。<br><br>
+            真实是你的天赋，但温柔是你的功课。<br><br>
+            愿你既有表达愤怒的勇气，也有选择如何表达的智慧。
+        `;
+    } else if (superCount > idCount && superCount > countC) {
+        endingText = `
+          【完美型 · 心理成长报告】<br><br>
+            你好。<br><br>
+            看完你的选择，我想和你聊聊“对错”这件事。<br><br>
+            你是一个很有原则的人。你知道什么是对的，什么是错的，并且努力让自己站在对的那一边。你不抄袭，不失信，不冲动，不发脾气。你努力做一个成熟、理性、善良的人。你的Superego很强大，它像一位严格的老师，一直在告诉你“应该”怎么做。<br><br>
+            但你忘了一件事：你是人，不是圣人。人有情绪，有局限，有做不到的时候。委屈自己成全别人，不是善良，是自我伤害。<br><br>
+            我想邀请你做一个练习：下一次你面临“应该”和“想要”的选择时，先问自己一个问题——“如果我选‘想要’的，最坏的结果是什么？”大多数时候你会发现，最坏的结果也没有那么可怕。偶尔让Superego休息一下，世界不会崩塌。<br><br>
+            原则是你的灯塔，但柔软是你的力量。<br><br>
+            愿你既有坚持对错的勇气，也有放过自己的温柔。
+        `;
+    } else {
+        endingText = `
+            🎭 【整合型 · 心理成长报告】<br><br>
+            你是一个在寻找平衡的人。你不急着站队，不急着做决定。你会在冲动和理智之间停下来，问自己：“有没有第三条路？”你会打电话去问清楚发生了什么，而不是发朋友圈猜测；你会想办法两全其美，而不是牺牲一边成全另一边；你会私下保护别人的尊严，而不是当众审判。<br><br>
+            这不是因为你不够勇敢，而是因为你足够清醒。你知道愤怒需要表达，但也可以选择方式；你知道承诺需要遵守，但也可以协商时间；你知道原则需要坚持，但也可以保留善意。你在Id的冲动和Superego的完美之间，找到了自己的路。<br><br>
+            你还在学习，还在成长，还会有犯错的时候。但你已经掌握了最重要的能力——在情绪和理智之间、在自我和他人之间、在原则和善意之间，找到那个属于自己的平衡点。<br><br>
+            愿你继续这样走下去。世界需要更多像你一样，既真实又温柔、既坚定又灵活的人。
+        `;
+    }
+    report.innerHTML = endingText;
+}
+
+     // ==================== 几何射击游戏核心逻辑 ====================
+let shootingGameRunning = false;
+let playerX, playerY, playerSize = 20;
+let enemyX, enemyY, enemySize = 30;
+let playerBullets = [];
+let enemyBullets = [];
+let playerHealth = 50;
+let enemyHealth = 200;
+let shootingCanvas, shootingCtx;
+let shootingGameLoop;
+
+// 打开几何射击游戏
+function openShootingGame() {
+    document.getElementById("otherGamesMenu").style.display = "none";
+    const container = document.getElementById("shootingGameContainer");
+    container.style.display = "block";
+    
+    // 初始化游戏
+    shootingCanvas = document.getElementById("shootingCanvas");
+    shootingCtx = shootingCanvas.getContext("2d");
+    
+    // 重置游戏状态
+    playerHealth = 50;
+    enemyHealth = 200;
+    document.getElementById("playerHealth").textContent = playerHealth;
+    document.getElementById("enemyHealth").textContent = enemyHealth;
+    document.getElementById("shootingGameOver").style.display = "none";
+    
+    // 初始化位置
+    playerX = shootingCanvas.width / 2;
+    playerY = shootingCanvas.height - 50;
+    enemyX = shootingCanvas.width / 2;
+    enemyY = 50;
+    
+    playerBullets = [];
+    enemyBullets = [];
+    
+    // 开始游戏循环
+    shootingGameRunning = true;
+    startShootingGameLoop();
+    
+    // 监听鼠标移动控制玩家
+    shootingCanvas.addEventListener("mousemove", (e) => {
+        const rect = shootingCanvas.getBoundingClientRect();
+        playerX = e.clientX - rect.left;
+        playerY = e.clientY - rect.top;
+        
+        // 限制玩家在画布内
+        playerX = Math.max(playerSize, Math.min(shootingCanvas.width - playerSize, playerX));
+        playerY = Math.max(playerSize, Math.min(shootingCanvas.height - playerSize, playerY));
+    });
+    
+    // 监听鼠标点击发射子弹
+    shootingCanvas.addEventListener("click", () => {
+        if (!shootingGameRunning) return;
+        playerBullets.push({
+            x: playerX,
+            y: playerY,
+            size: 5,
+            speed: -15, // 向上发射
+            color: "#00ff00"
+        });
+    });
+}
+
+// 关闭几何射击游戏
+function closeShootingGame() {
+    shootingGameRunning = false;
+    cancelAnimationFrame(shootingGameLoop);
+    document.getElementById("shootingGameContainer").style.display = "none";
+    document.getElementById("otherGamesMenu").style.display = "flex";
+}
+
+// 重启几何射击游戏
+function restartShootingGame() {
+    closeShootingGame();
+    openShootingGame();
+}
+
+// 敌人发射子弹（高难度：高频发射）
+function enemyShoot() {
+    if (!shootingGameRunning || Math.random() > 0.02) return; // 2%概率每帧发射
+    
+    // 多方向发射（增加难度）
+    const angleCount = 8; // 8个方向
+    for (let i = 0; i < angleCount; i++) {
+        const angle = (i / angleCount) * Math.PI * 2;
+        const speed = 8 + Math.random() * 4; // 随机速度
+        
+        enemyBullets.push({
+            x: enemyX,
+            y: enemyY,
+            size: 6,
+            speedX: Math.cos(angle) * speed,
+            speedY: Math.sin(angle) * speed,
+            color: "#ff0000"
+        });
+    }
+}
+
+// 碰撞检测
+function checkCollision(obj1, obj2) {
+    const dx = obj1.x - obj2.x;
+    const dy = obj1.y - obj2.y;
+    const distance = Math.sqrt(dx * dx + dy * dy);
+    return distance < (obj1.size + obj2.size);
+}
+
+// 游戏主循环
+function startShootingGameLoop() {
+    function gameLoop() {
+        if (!shootingGameRunning) return;
+        
+        // 清空画布
+        shootingCtx.fillStyle = "#111";
+        shootingCtx.fillRect(0, 0, shootingCanvas.width, shootingCanvas.height);
+        
+        // 绘制玩家
+        shootingCtx.fillStyle = "#00ffff";
+        shootingCtx.beginPath();
+        shootingCtx.arc(playerX, playerY, playerSize, 0, Math.PI * 2);
+        shootingCtx.fill();
+        
+        // 绘制敌人
+        shootingCtx.fillStyle = "#ff00ff";
+        shootingCtx.beginPath();
+        shootingCtx.arc(enemyX, enemyY, enemySize, 0, Math.PI * 2);
+        shootingCtx.fill();
+        
+        // 敌人随机移动（增加难度）
+        enemyX += (Math.random() - 0.5) * 8;
+        enemyY += (Math.random() - 0.5) * 8;
+        // 限制敌人在画布内
+        enemyX = Math.max(enemySize, Math.min(shootingCanvas.width - enemySize, enemyX));
+        enemyY = Math.max(enemySize, Math.min(shootingCanvas.height / 2, enemyY));
+        
+        // 敌人发射子弹
+        enemyShoot();
+        
+        // 更新玩家子弹
+        for (let i = playerBullets.length - 1; i >= 0; i--) {
+            const bullet = playerBullets[i];
+            bullet.y += bullet.speed;
+            
+            // 绘制子弹
+            shootingCtx.fillStyle = bullet.color;
+            shootingCtx.beginPath();
+            shootingCtx.arc(bullet.x, bullet.y, bullet.size, 0, Math.PI * 2);
+            shootingCtx.fill();
+            
+            // 检测是否击中敌人
+            if (checkCollision(bullet, {x: enemyX, y: enemyY, size: enemySize})) {
+                enemyHealth--;
+                document.getElementById("enemyHealth").textContent = enemyHealth;
+                playerBullets.splice(i, 1);
+                
+                // 敌人被击败
+                if (enemyHealth <= 0) {
+                    shootingGameRunning = false;
+                    document.getElementById("shootingResult").textContent = "哎哟，老弟还挺有实力！";
+                    document.getElementById("shootingGameOver").style.display = "block";
+                    return;
+                }
+            }
+            
+            // 超出画布移除
+            if (bullet.y < 0) {
+                playerBullets.splice(i, 1);
+            }
+        }
+        
+        // 更新敌人子弹
+        for (let i = enemyBullets.length - 1; i >= 0; i--) {
+            const bullet = enemyBullets[i];
+            bullet.x += bullet.speedX;
+            bullet.y += bullet.speedY;
+            
+            // 绘制子弹
+            shootingCtx.fillStyle = bullet.color;
+            shootingCtx.beginPath();
+            shootingCtx.arc(bullet.x, bullet.y, bullet.size, 0, Math.PI * 2);
+            shootingCtx.fill();
+            
+            // 检测是否击中玩家
+            if (checkCollision(bullet, {x: playerX, y: playerY, size: playerSize})) {
+                playerHealth--;
+                document.getElementById("playerHealth").textContent = playerHealth;
+                enemyBullets.splice(i, 1);
+                
+                // 玩家被击败
+                if (playerHealth <= 0) {
+                    shootingGameRunning = false;
+                    document.getElementById("shootingResult").textContent = "你被击败了！再接再厉！";
+                    document.getElementById("shootingGameOver").style.display = "block";
+                    return;
+                }
+            }
+            
+            // 超出画布移除
+            if (bullet.x < 0 || bullet.x > shootingCanvas.width || bullet.y < 0 || bullet.y > shootingCanvas.height) {
+                enemyBullets.splice(i, 1);
+            }
+        }
+        
+        shootingGameLoop = requestAnimationFrame(gameLoop);
+    }
+    
+    gameLoop();
+}
+
+
+        // 2048游戏逻辑
+        let grid = [];
+        let score = 0;
+        let game2048Over = false;
+
+        function open2048Game() {
+            document.getElementById("otherGamesMenu").style.display = "none";
+            const container = document.getElementById("game2048Container");
+            container.style.display = "flex";
+            
+            restart2048Game();
+        }
+
+        function restart2048Game() {
+            grid = [
+                [0, 0, 0, 0],
+                [0, 0, 0, 0],
+                [0, 0, 0, 0],
+                [0, 0, 0, 0]
+            ];
+            score = 0;
+            game2048Over = false;
+            
+            document.getElementById("score2048").textContent = score;
+            document.getElementById("game2048Over").style.display = "none";
+            
+            addRandomTile();
+            addRandomTile();
+            renderGrid();
+        }
+
+        function close2048Game() {
+            document.getElementById("game2048Container").style.display = "none";
+            document.getElementById("otherGamesMenu").style.display = "flex";
+        }
+
+        function addRandomTile() {
+            const emptyTiles = [];
+            for (let i = 0; i < 4; i++) {
+                for (let j = 0; j < 4; j++) {
+                    if (grid[i][j] === 0) {
+                        emptyTiles.push({x: i, y: j});
+                    }
+                }
+            }
+            
+            if (emptyTiles.length === 0) return;
+            
+            const tile = emptyTiles[Math.floor(Math.random() * emptyTiles.length)];
+            grid[tile.x][tile.y] = Math.random() < 0.9 ? 2 : 4;
+        }
+
+        function renderGrid() {
+            const gridElement = document.getElementById("grid2048");
+            gridElement.innerHTML = "";
+            
+            for (let i = 0; i < 4; i++) {
+                for (let j = 0; j < 4; j++) {
+                    const tile = document.createElement("div");
+                    tile.className = "tile";
+                    tile.textContent = grid[i][j] !== 0 ? grid[i][j] : "";
+                    tile.style.backgroundColor = getTileColor(grid[i][j]);
+                    tile.style.color = grid[i][j] >= 8 ? "#f9f6f2" : "#776e65";
+                    tile.style.display = "flex";
+                    tile.style.justifyContent = "center";
+                    tile.style.alignItems = "center";
+                    tile.style.fontSize = "30px";
+                    tile.style.fontWeight = "bold";
+                    tile.style.borderRadius = "5px";
+                    gridElement.appendChild(tile);
+                }
+            }
+        }
+
+        function getTileColor(value) {
+            const colors = {
+                0: "#cdc1b4",
+                2: "#eee4da",
+                4: "#ede0c8",
+                8: "#f2b179",
+                16: "#f59563",
+                32: "#f67c5f",
+                64: "#f65e3b",
+                128: "#edcf72",
+                256: "#edcc61",
+                512: "#edc850",
+                1024: "#edc53f",
+                2048: "#edc22e",
+            };
+            return colors[value] || "#3c3a32";
+        }
+
+        function move(direction) {
+            if (game2048Over) return;
+            
+            let moved = false;
+            let newGrid = JSON.parse(JSON.stringify(grid));
+            
+            if (direction === "left") {
+                for (let i = 0; i < 4; i++) {
+                    let row = newGrid[i].filter(x => x !== 0);
+                    for (let j = 0; j < row.length - 1; j++) {
+                        if (row[j] === row[j + 1]) {
+                            row[j] *= 2;
+                            score += row[j];
+                            row.splice(j + 1, 1);
+                            moved = true;
+                        }
+                    }
+                    while (row.length < 4) row.push(0);
+                    if (JSON.stringify(newGrid[i]) !== JSON.stringify(row)) {
+                        newGrid[i] = row;
+                        moved = true;
+                    }
+                }
+            } else if (direction === "right") {
+                for (let i = 0; i < 4; i++) {
+                    let row = newGrid[i].filter(x => x !== 0);
+                    for (let j = row.length - 1; j > 0; j--) {
+                        if (row[j] === row[j - 1]) {
+                            row[j] *= 2;
+                            score += row[j];
+                            row.splice(j - 1, 1);
+                            moved = true;
+                        }
+                    }
+                    while (row.length < 4) row.unshift(0);
+                    if (JSON.stringify(newGrid[i]) !== JSON.stringify(row)) {
+                        newGrid[i] = row;
+                        moved = true;
+                    }
+                }
+            } else if (direction === "up") {
+                for (let j = 0; j < 4; j++) {
+                    let col = [];
+                    for (let i = 0; i < 4; i++) {
+                        if (newGrid[i][j] !== 0) col.push(newGrid[i][j]);
+                    }
+                    for (let i = 0; i < col.length - 1; i++) {
+                        if (col[i] === col[i + 1]) {
+                            col[i] *= 2;
+                            score += col[i];
+                            col.splice(i + 1, 1);
+                            moved = true;
+                        }
+                    }
+                    while (col.length < 4) col.push(0);
+                    for (let i = 0; i < 4; i++) {
+                        if (newGrid[i][j] !== col[i]) moved = true;
+                        newGrid[i][j] = col[i];
+                    }
+                }
+            } else if (direction === "down") {
+                for (let j = 0; j < 4; j++) {
+                    let col = [];
+                    for (let i = 0; i < 4; i++) {
+                        if (newGrid[i][j] !== 0) col.push(newGrid[i][j]);
+                    }
+                    for (let i = col.length - 1; i > 0; i--) {
+                        if (col[i] === col[i - 1]) {
+                            col[i] *= 2;
+                            score += col[i];
+                            col.splice(i - 1, 1);
+                            moved = true;
+                        }
+                    }
+                    while (col.length < 4) col.unshift(0);
+                    for (let i = 0; i < 4; i++) {
+                        if (newGrid[i][j] !== col[i]) moved = true;
+                        newGrid[i][j] = col[i];
+                    }
+                }
+            }
+            
+            if (moved) {
+                grid = newGrid;
+                addRandomTile();
+                document.getElementById("score2048").textContent = score;
+                
+                if (checkGameOver()) {
+                    game2048Over = true;
+                    document.getElementById("finalScore2048").textContent = score;
+                    document.getElementById("game2048Over").style.display = "block";
+                }
+            }
+            
+            renderGrid();
+        }
+
+        function checkGameOver() {
+            // 检查是否有空格
+            for (let i = 0; i < 4; i++) {
+                for (let j = 0; j < 4; j++) {
+                    if (grid[i][j] === 0) return false;
+                }
+            }
+            
+            // 检查是否有相邻相同的数字
+            for (let i = 0; i < 4; i++) {
+                for (let j = 0; j < 4; j++) {
+                    if (j < 3 && grid[i][j] === grid[i][j + 1]) return false;
+                    if (i < 3 && grid[i][j] === grid[i + 1][j]) return false;
+                }
+            }
+            
+            return true;
+        }
+
+        // 键盘控制2048
+        document.addEventListener("keydown", (e) => {
+            if (document.getElementById("game2048Container").style.display === "flex") {
+                if (e.key === "ArrowLeft") move("left");
+                else if (e.key === "ArrowRight") move("right");
+                else if (e.key === "ArrowUp") move("up");
+                else if (e.key === "ArrowDown") move("down");
+            }
+        });
+
+        // 初始化显示开始菜单
+        document.getElementById("startMenu").style.display = "flex";
+    </script>
+</body>
+</html>
